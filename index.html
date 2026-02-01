@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Manager</title>
+  
+</head>
+<body>
+
+<h2>Task Manager</h2>
+
+<input id="title" placeholder="Task Title">
+<input id="desc" placeholder="Description">
+<button onclick="addTask()">Add Task</button>
+
+<ul id="taskList"></ul>
+
+<script >
+    const API = "http://localhost:5000/api/tasks";
+
+async function fetchTasks() {
+  const res = await fetch(API);
+  const tasks = await res.json();
+  document.getElementById("taskList").innerHTML = tasks.map(t =>
+    `<li>
+      ${t.title} - ${t.status}
+      <button onclick="deleteTask('${t._id}')">❌</button>
+    </li>`
+  ).join("");
+}
+
+async function addTask() {
+  const title = document.getElementById("title").value;
+  const description = document.getElementById("desc").value;
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, description })
+  });
+
+  fetchTasks();
+}
+
+async function deleteTask(id) {
+  await fetch(`${API}/${id}`, { method: "DELETE" });
+  fetchTasks();
+}
+
+fetchTasks();
+</script>
+</body>
+</html>
